@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         蜜柑计划 → 豆瓣 链接
 // @namespace    https://github.com/sudoghut/mikan-douban
-// @version      0.2.4
+// @version      0.2.5
 // @description  在蜜柑计划首页为每部番剧优雅地附上一个跳转到豆瓣的链接（解析为 subject 直链，失败回退搜索）
 // @author       sudoghut
 // @license      MIT
@@ -279,7 +279,12 @@
     }
 
     function observe() {
-        const target = document.getElementById('an-list') || document.body;
+        // 切换季度（夏季番组/春季番组…）时，蜜柑前端用 $("#sk-body").html(n) 整体重写
+        // #sk-body 的内容，#an-list 节点本身会被销毁重建。若只 observe 当时拿到的
+        // #an-list 引用，切季后这个引用已从文档树摘除，MutationObserver 不会再触发，
+        // 新季度的番剧就永远不会被 decorate()（豆瓣图标消失）。改为 observe 更稳定的
+        // 外层容器（#sk-body，最终兜底 document.body），确保整体替换也能被捕获。
+        const target = document.getElementById('sk-body') || document.body;
         if (!target) return;
         const mo = new MutationObserver((mutations) => {
             for (const m of mutations) {

@@ -29,6 +29,18 @@
    - 或手动：打开 [`mikan-douban.user.js`](./mikan-douban.user.js) 的 raw 文件，脚本管理器会自动识别并提示安装。
 3. 打开 [https://mikanani.me/](https://mikanani.me/) 即可看到每部番剧卡片上的「豆」徽标。
 
+> ⚠️ **Chrome / Edge 用户**：新版 Chromium 浏览器要求为脚本管理器单独打开「允许用户脚本」，否则脚本显示已安装、已启用，但**不会运行**。
+> 打开 `chrome://extensions`（Edge 为 `edge://extensions`）→ Tampermonkey 的「详情」→ 打开 **允许用户脚本**（Allow User Scripts）；部分版本还需要打开右上角的「开发者模式」。改完刷新蜜柑首页即可。
+
+## 常见问题
+
+**装好了但首页没有「豆」徽标？**
+
+1. 先按上面的提示确认 Chrome / Edge 已为 Tampermonkey 打开「允许用户脚本」——这是最常见的原因。
+2. 在脚本管理器面板里确认本脚本和管理器总开关都是启用状态。
+3. 在扩展「详情 → 网站访问权限」里确认管理器可以访问 `mikanani.me`。
+4. 脚本只在首页 `https://mikanani.me/` 运行，番剧详情页等其他页面不会显示徽标。
+
 ## 工作原理
 
 | 颜色 | 含义 |

@@ -39,6 +39,10 @@
 - 即使 webhook 不通，GF 的 **Automatic** 同步会定期自查；也可在脚本页手动点 **Sync** 立即拉取。webhook 只是让更新"秒级"。
 - 排查 GF 当前版本：`https://api.greasyfork.org/en/scripts/584821.json` 的 `version` 字段（注意该接口/CDN 可能有缓存延迟，刚 push 完不一定立刻反映）。
 
+### 5. 「徽标全没了」先查浏览器，不是脚本坏了
+- 2026-12 遇到：Chrome 里脚本已安装、已启用，页面上却没有徽标，也没有注入的 `#mikan-douban-style`；蜜柑 DOM（`a.an-text`、`.an-info-icon`）没变。原因是 Chrome 没给 Tampermonkey 打开「允许用户脚本」，打开后恢复。
+- 排查顺序：先看页面上有没有 `#mikan-douban-style`——没有就说明脚本根本没注入，问题在管理器 / 浏览器设置，不要先改代码。README「常见问题」已写给用户。
+
 ## 环境备注
 - 仓库本地路径在 OneDrive 下；`git` 会提示 `LF will be replaced by CRLF`，属正常（仓库内存 LF）。
 - `gh` 已登录账号 `sudoghut`，token scopes 含 `repo`（足够管理 webhook）、`workflow`。

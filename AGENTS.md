@@ -43,6 +43,13 @@
 - 2026-12 遇到：Chrome 里脚本已安装、已启用，页面上却没有徽标，也没有注入的 `#mikan-douban-style`；蜜柑 DOM（`a.an-text`、`.an-info-icon`）没变。原因是 Chrome 没给 Tampermonkey 打开「允许用户脚本」，打开后恢复。
 - 排查顺序：先看页面上有没有 `#mikan-douban-style`——没有就说明脚本根本没注入，问题在管理器 / 浏览器设置，不要先改代码。README「常见问题」已写给用户。
 
+### 6. 蜜柑新版首页（yuzu）是另一套 DOM
+- 2026-12-25 起蜜柑试用新版界面，cookie `mikan-ui=yuzu` 开启（首页「体验新版」按钮写的就是它；没有这个按钮多半已经是新版）。
+- 新版卡片：`li.yz-card > .yz-card__body`（flex）`> .yz-card__text > a.yz-card__title` + `button.yz-bookmark`（订阅）。旧版是 `.an-info > a.an-text` + `.an-info-icon`。
+- 0.3.0 起两套都支持（`TITLE_SELECTOR`）；新版徽标作为 flex 子项插在书签前。切季仍是重写 `#sk-body` 的内容，observer 不用改。
+- 新版手机端 `#sk-mobile-body > li.yz-mcard` 整张卡片是一个 `<a>`，没法往里塞链接，暂不支持。
+- 测试新版：`curl -b 'mikan-ui=yuzu' https://mikanani.me/` 可拿到新版 HTML。
+
 ## 环境备注
 - 仓库本地路径在 OneDrive 下；`git` 会提示 `LF will be replaced by CRLF`，属正常（仓库内存 LF）。
 - `gh` 已登录账号 `sudoghut`，token scopes 含 `repo`（足够管理 webhook）、`workflow`。

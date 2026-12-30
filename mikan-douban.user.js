@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         蜜柑计划 → 豆瓣 链接
 // @namespace    https://github.com/sudoghut/mikan-douban
-// @version      0.2.5
+// @version      0.3.0
 // @description  在蜜柑计划首页为每部番剧优雅地附上一个跳转到豆瓣的链接（解析为 subject 直链，失败回退搜索）
 // @author       sudoghut
 // @license      MIT
@@ -238,6 +238,17 @@
             }
             .mikan-douban-badge:hover { opacity: .85; }
             .mikan-douban-badge.mikan-douban-direct { background: #007722; }
+            /* 新版（yuzu）界面：.yz-card__body 是 flex 行，徽标作为普通 flex 子项
+               放在订阅书签左侧，尺寸/圆角跟随新版书签变量 */
+            .mikan-douban-badge.mikan-douban-yz {
+                position: static;
+                flex: none;
+                width: var(--yz-bookmark, 32px);
+                height: var(--yz-bookmark, 32px);
+                border-radius: var(--yz-r-bookmark, 10px);
+                font-size: 14px;
+                margin-right: -4px;           /* 与书签之间比默认 gap(10px) 稍紧凑 */
+            }
             /* 给豆瓣徽标腾出空间：标题宽度收窄，更早省略号截断，避免文字顶到徽标 */
             .an-ul li .an-info .an-text { width: 88px !important; }
         `;
@@ -245,8 +256,15 @@
     }
 
     // ---------- 卡片装饰 ----------
+    // 同时支持两套首页界面：
+    //   旧版：.an-info > a.an-text + .an-info-icon（订阅图标）
+    //   新版（2026-12 起试用，cookie mikan-ui=yuzu）：li.yz-card > .yz-card__body >
+    //         .yz-card__text > a.yz-card__title，旁边是 button.yz-bookmark（订阅书签）
+    const TITLE_SELECTOR = 'a.an-text, .yz-card a.yz-card__title';
+
     function decorate(anText) {
-        const info = anText.closest('.an-info');
+        const isYz = anText.classList.contains('yz-card__title');
+        const info = isYz ? anText.closest('.yz-card') : anText.closest('.an-info');
         if (!info || info.dataset[PROCESSED_FLAG]) return;
         info.dataset[PROCESSED_FLAG] = '1';
 
@@ -262,6 +280,16 @@
         badge.title = '豆瓣搜索：' + title;
         badge.dataset.bangumiid = parseBangumiId(anText.getAttribute('href'));
 
+        if (isYz) {
+            badge.classList.add('mikan-douban-yz');
+            const bookmark = info.querySelector('.yz-bookmark');
+            const body = info.querySelector('.yz-card__body') || anText.parentElement;
+            if (bookmark) bookmark.insertAdjacentElement('beforebegin', badge);
+            else body.appendChild(badge);
+            resolve(badge, title);
+            return;
+        }
+
         const icon = info.querySelector('.an-info-icon');
         if (icon) {
             icon.insertAdjacentElement('afterend', badge);
@@ -275,7 +303,7 @@
 
     function scan(root) {
         const scope = root && root.querySelectorAll ? root : document;
-        scope.querySelectorAll('a.an-text').forEach(decorate);
+        scope.querySelectorAll(TITLE_SELECTOR).forEach(decorate);
     }
 
     function observe() {
@@ -290,7 +318,7 @@
             for (const m of mutations) {
                 for (const node of m.addedNodes) {
                     if (node.nodeType !== 1) continue;
-                    if (node.matches && node.matches('a.an-text')) {
+                    if (node.matches && node.matches(TITLE_SELECTOR)) {
                         decorate(node);
                     } else if (node.querySelectorAll) {
                         scan(node);
